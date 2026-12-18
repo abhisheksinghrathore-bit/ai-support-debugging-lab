@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme Cloud Help</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}
+#log p{padding:8px 12px;border-radius:8px;background:#f2f2f2}#log p.me{background:#dbeafe}
+form{display:flex;gap:8px}input{flex:1;padding:8px}.err{color:#b91c1c}</style></head>
+<body><h2>Acme Cloud Help</h2><div id="log"></div>
+<form id="f"><input id="q" placeholder="Ask about refunds, seats, exports..." autocomplete="off"><button>Send</button></form>
+<script>
+const log = document.getElementById('log');
+function add(text, cls){ const p=document.createElement('p'); p.textContent=text; if(cls) p.className=cls; log.appendChild(p); }
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim(); if(!q) return;
+  add(q, 'me'); document.getElementById('q').value='';
+  const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+                                        body: JSON.stringify({prompt: q, user_id: 'web-user'})});
+  const data = await res.json();
+  if (res.ok) add(data.answer); else add(data.error + ' (ref ' + data.request_id + ')', 'err');
+};
+</script></body></html>
